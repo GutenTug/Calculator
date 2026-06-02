@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Калькулятор | без округлений</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: #2c3e3f;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Roboto, monospace;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .calculator {
+      max-width: 520px;
+      width: 100%;
+      background: #1e2a2e;
+      box-shadow: 8px 8px 12px rgba(0, 0, 0, 0.3);
+      padding: 1.5rem;
+    }
+
+    .display {
+      background: #0f1a1f;
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.4);
+    }
+
+    .display input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-size: 2.2rem;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-weight: 500;
+      color: #ecf0f1;
+      text-align: right;
+      outline: none;
+      padding: 0.2rem 0;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 1.8rem;
+    }
+
+    button {
+      background: #2c3e40;
+      border: none;
+      font-size: 1.8rem;
+      font-weight: 600;
+      padding: 1rem 0;
+      color: #f4f6f7;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.05s linear;
+      box-shadow: 0 3px 0 #0f191c;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0f191c;
+    }
+
+    .digit {
+      background: #3e5a5e;
+      color: white;
+      font-size: 2rem;
+    }
+
+    .action {
+      background: #e67e22;
+      color: #1e2a2e;
+      box-shadow: 0 3px 0 #b45f1b;
+      font-size: 2rem;
+    }
+
+    .equals {
+      background: #2c6e4f;
+      color: white;
+      box-shadow: 0 3px 0 #1e4f38;
+      font-size: 2rem;
+    }
+
+    .clear {
+      background: #7f8c8d;
+      color: #2c3e2f;
+      box-shadow: 0 3px 0 #5d6e6e;
+      font-size: 1.5rem;
+    }
+
+    .history-panel {
+      background: #1e2a2ee0;
+      padding: 0.8rem 1rem;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #4f6f7e;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      color: #cbd8e6;
+    }
+
+    .history-header span:first-child {
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .clear-history {
+      background: none;
+      box-shadow: none;
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      background: #3e5a66;
+      color: #ffecb3;
+      font-weight: normal;
+      cursor: pointer;
+      border: 1px solid #5f7e8a;
+    }
+
+    .clear-history:active {
+      transform: scale(0.96);
+    }
+
+    .history-list {
+      min-height: 100px;
+      max-height: 160px;
+      overflow-y: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      background: #2e3e48;
+      margin: 6px 0;
+      padding: 8px 12px;
+      color: #e0f2fe;
+      word-break: break-all;
+      border-left: 4px solid #e67e22;
+      font-size: 0.9rem;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .history-list::-webkit-scrollbar-track {
+      background: #1f2e36;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      background: #e67e22;
+    }
+
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      color: #7596a8;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .calculator {
+        padding: 1rem;
+      }
+      button {
+        font-size: 1.4rem;
+        padding: 0.7rem 0;
+      }
+      .display input {
+        font-size: 1.8rem;
+      }
+      .buttons {
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display">
+    <input type="text" id="expressionInput" placeholder="0" autocomplete="off" value="">
+  </div>
+
+  <div class="buttons">
+    <button class="digit" data-value="7">7</button>
+    <button class="digit" data-value="8">8</button>
+    <button class="digit" data-value="9">9</button>
+    <button class="action" data-op="/">÷</button>
+
+    <button class="digit" data-value="4">4</button>
+    <button class="digit" data-value="5">5</button>
+    <button class="digit" data-value="6">6</button>
+    <button class="action" data-op="*">×</button>
+
+    <button class="digit" data-value="1">1</button>
+    <button class="digit" data-value="2">2</button>
+    <button class="digit" data-value="3">3</button>
+    <button class="action" data-op="-">−</button>
+
+    <button class="digit" data-value="0">0</button>
+    <button class="digit" data-value=".">.</button>
+    <button class="clear" id="clearBtn">C</button>
+    <button class="action" data-op="+">+</button>
+
+    <button class="equals" id="equalsBtn">=</button>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
+  <div class="history-panel">
+    <div class="history-header">
+      <span>📜 ИСТОРИЯ ВЫЧИСЛЕНИЙ</span>
+      <button class="clear-history" id="clearHistoryBtn">🗑 очистить</button>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-item" style="opacity:0.7;">👉 нажмите «=»</div>
+    </div>
+  </div>
+  <footer>клавиатура? просто нажимай кнопки</footer>
+</div>
+
+<script>
+  const inputField = document.getElementById('expressionInput');
+  const historyContainer = document.getElementById('historyList');
+  const equalsBtn = document.getElementById('equalsBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+  const digitBtns = document.querySelectorAll('.digit');
+  const actionBtns = document.querySelectorAll('.action');
+
+  function addToHistory(entryText) {
+    if (historyContainer.children.length === 1 && historyContainer.children[0].innerText.includes('нажмите «=»')) {
+      historyContainer.innerHTML = '';
+    }
+    const historyItem = document.createElement('div');
+    historyItem.className = 'history-item';
+    historyItem.textContent = entryText;
+    historyContainer.appendChild(historyItem);
+    historyContainer.scrollTop = historyContainer.scrollHeight;
+  }
+
+  function clearHistory() {
+    historyContainer.innerHTML = '';
+    const placeholder = document.createElement('div');
+    placeholder.className = 'history-item';
+    placeholder.style.opacity = '0.7';
+    placeholder.innerText = 'История очищена ✨';
+    historyContainer.appendChild(placeholder);
+    setTimeout(() => {
+      if (historyContainer.children.length === 1 && historyContainer.children[0].innerText === 'История очищена ✨') {
+        historyContainer.innerHTML = '';
+        const defaultMsg = document.createElement('div');
+        defaultMsg.className = 'history-item';
+        defaultMsg.style.opacity = '0.7';
+        defaultMsg.innerText = '👉 нажмите «=»';
+        historyContainer.appendChild(defaultMsg);
+      }
+    }, 2000);
+  }
+
+  function calculateAndStore() {
+    let expression = inputField.value.trim();
+
+    if (expression === "") {
+      addToHistory("⚠️ [ошибка] пустое выражение");
+      return;
+    }
+
+    let calcExpression = expression.replace(/÷/g, '/').replace(/×/g, '*');
+    
+    const allowedRegex = /^[0-9+\-*/().\s÷×]+$/;
+    if (!allowedRegex.test(calcExpression)) {
+      addToHistory(`❌ Синтаксическая ошибка: недопустимые символы в "${expression}"`);
+      return;
+    }
+
+    let result;
+    try {
+      result = eval(calcExpression);
+      
+      if (!isFinite(result)) {
+        if (typeof result === 'number' && isNaN(result)) {
+          addToHistory(`❌ ${expression} = не число (NaN)`);
+        } else if (!isFinite(result)) {
+          addToHistory(`❌ ${expression} = ∞ (деление на ноль?)`);
+        } else {
+          addToHistory(`❌ ${expression} = ошибка`);
+        }
+        return;
+      }
+      
+      if (Number.isInteger(result)) {
+        result = result;
+      } else {
+        result = parseFloat(result.toFixed(8));
+      }
+      
+      const historyEntry = `${expression} = ${result}`;
+      addToHistory(historyEntry);
+      
+      inputField.value = result;
+      
+    } catch (error) {
+      addToHistory(`❌ Ошибка: "${expression}" — неверное выражение`);
+    }
+  }
+
+  function appendToInput(value) {
+    let current = inputField.value;
+    if (current === "0" && /[0-9]/.test(value) && value !== ".") {
+      inputField.value = value;
+    } 
+    else if (current === "" && (value === '+' || value === '*' || value === '/' || value === '÷' || value === '×')) {
+      if (value !== '-') return;
+      else inputField.value = '-';
+    }
+    else if (value === '.') {
+      const lastNumberMatch = current.match(/[\d\.]+$/);
+      if (lastNumberMatch && lastNumberMatch[0].includes('.')) {
+        return;
+      }
+      inputField.value = current + value;
+    }
+    else {
+      inputField.value = current + value;
+    }
+    inputField.focus();
+  }
+
+  digitBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const val = btn.getAttribute('data-value');
+      if (val) {
+        appendToInput(val);
+      } else {
+        const text = btn.innerText;
+        if (text === '.' || (text >= '0' && text <= '9')) {
+          appendToInput(text);
+        }
+      }
+    });
+  });
+
+  actionBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      let op = btn.getAttribute('data-op');
+      if (!op) {
+        const raw = btn.innerText;
+        if (raw === '+') op = '+';
+        else if (raw === '−') op = '-';
+        else if (raw === '×') op = '*';
+        else if (raw === '÷') op = '/';
+        else op = raw;
+      }
+      let displayOp = op;
+      if (op === '/') displayOp = '÷';
+      if (op === '*') displayOp = '×';
+      appendToInput(displayOp);
+    });
+  });
+
+  equalsBtn.addEventListener('click', () => {
+    calculateAndStore();
+  });
+
+  clearBtn.addEventListener('click', () => {
+    inputField.value = '';
+    inputField.focus();
+  });
+
+  clearHistoryBtn.addEventListener('click', () => {
+    clearHistory();
+  });
+
+  inputField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      calculateAndStore();
+    } else if (e.key === 'Escape') {
+      inputField.value = '';
+    }
+  });
+
+  inputField.value = '';
+</script>
+</body>
+</html>
